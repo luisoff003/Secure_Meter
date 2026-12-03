@@ -1,0 +1,46 @@
+name: firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-attack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Arm GCC and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi qemu-system-arm
+          arm-none-eabi-gcc --version | head -1
+          qemu-system-arm --version | head -1
+
+      - name: Build secure + non-secure images
+        run: make
+
+      - name: Run in QEMU and check the evidence
+        run: make test
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "## secure-meter on QEMU mps2-an505"
+            echo '```'
+            grep -h 'EVT,attack=' build/qemu.log || echo "no attack events"
+            grep -h 'RESULT:' build/qemu.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload log and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-run
+          path: |
+            build/qemu.log
+            build/results.json
+            build/*.map

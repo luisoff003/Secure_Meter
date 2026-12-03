@@ -1,0 +1,14 @@
+# Substrings that must appear in the QEMU log, in this order.
+[S] secure-meter: TrustZone-M secure boot
+EVT,selftest=hmac_sha256,result=PASS
+EVT,sau=enabled
+EVT,world_switch=S->NS
+[NS] hello from the non-secure world
+EVT,svc=provision,device_id=a50533001337c0de,result=OK
+EVT,svc=provision,lifecycle=SECURED,result=REFUSED
+EVT,fault=SECUREFAULT,from=NS,sfsr=AUVIOL
+EVT,attack=read_key,from=NS,target=0x38000000,result=SECUREFAULT,sfsr=AUVIOL
+EVT,attack=bypass_gateway,from=NS,target=0x10000100,result=SECUREFAULT,sfsr=INVEP
+EVT,svc=decommission,result=OK
+EVT,svc=meter_report,lifecycle=DECOMMISSIONED,result=REFUSED
+[NS] RESULT: PASS
